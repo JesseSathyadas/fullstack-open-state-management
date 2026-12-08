@@ -1,28 +1,19 @@
-import { create } from "zustand"
+import { create } from 'zustand'
+import { devtools } from 'zustand/middleware'
+import { useShallow } from 'zustand/react/shallow'
+import anecdoteService from './services/anecdotes'
+import { showNotification } from './notificationStore'
 
-const anecdotesAtStart = [
-  "If it hurts, do it more often",
-  "Adding manpower to a late software project makes it later!",
-  "The first 90 percent of the code accounts for the first 90 percent of the development time...The remaining 10 percent of the code accounts for the other 90 percent of the development time.",
-  "Any fool can write code that a computer can understand. Good programmers write code that humans can understand.",
-  "Premature optimization is the root of all evil.",
-  "Debugging is twice as hard as writing the code in the first place. Therefore, if you write the code as cleverly as possible, you are, by definition, not smart enough to debug it."
-]
-const asObject = (content) => ({ content, id: crypto.randomUUID(), votes: 0 })
-
-export const useAnecdoteStore = create((set) => ({
-  anecdotes: anecdotesAtStart.map(asObject),
+export const useAnecdoteStore = create(devtools((set,get) => ({
+  anecdotes: [], filter: '',
   actions: {
-    vote: (id) => set((state) => ({
-      anecdotes: state.anecdotes.map((anecdote) =>
-        anecdote.id === id ? { ...anecdote, votes: anecdote.votes + 1 } : anecdote
-      )
-    })),
-    add: (content) => set((state) => ({
-      anecdotes: state.anecdotes.concat(asObject(content))
-    }))
+    initialize: async () => { const anecdotes = await anecdoteService.getAll(); set({anecdotes},false,'anecdotes/initialize') },
+    add: async (content) => { const created = await anecdoteService.createNew(content); set(s=>({anecdotes:s.anecdotes.concat(created)}),false,'anecdotes/add'); showNotification(`A new anecdote: "${created.content}"`) },
+    vote: async (id) => { const item = get().anecdotes.find(a=>a.id===id); if (!item) return; const updated = await anecdoteService.update(id,{...item,votes:item.votes+1}); set(s=>({anecdotes:s.anecdotes.map(a=>a.id===id?updated:a)}),false,'anecdotes/vote'); showNotification(`You voted for "${updated.content}"`) },
+    remove: async (id) => { const item=get().anecdotes.find(a=>a.id===id); if (!item || item.votes!==0) return; await anecdoteService.remove(id); set(s=>({anecdotes:s.anecdotes.filter(a=>a.id!==id)}),false,'anecdotes/remove') },
+    setFilter: (filter) => set({filter},false,'anecdotes/setFilter')
   }
-}))
-
-export const useAnecdotes = () => useAnecdoteStore((state) => state.anecdotes)
-export const useAnecdoteActions = () => useAnecdoteStore((state) => state.actions)
+})))
+export const useAnecdotes = () => useAnecdoteStore(useShallow(s=>{const q=s.filter.trim().toLowerCase();return q?s.anecdotes.filter(a=>a.content.toLowerCase().includes(q)):s.anecdotes}))
+export const useFilter = () => useAnecdoteStore(s=>s.filter)
+export const useAnecdoteActions = () => useAnecdoteStore(s=>s.actions)

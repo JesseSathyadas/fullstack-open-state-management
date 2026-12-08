@@ -1,38 +1,43 @@
 # Full Stack Open — State Management (Part 6)
 
-Submission repository for the University of Helsinki Full Stack Open State Management course.
-
 ## Chapter 2: Flux architecture and Zustand
-- Exercises 1–6: Unicafe with Zustand, tests, anecdote voting, uncontrolled form, component separation, and vote sorting.
+Exercises 1–6: Unicafe with Zustand, tests, anecdote voting, uncontrolled creation form, component separation and vote sorting.
 
-## Chapter 4: React Query, useReducer and Context
-- Exercise 6.19: Fetch anecdotes with TanStack Query and display an error-only view when the API is unavailable.
-- Exercise 6.20: Create anecdotes through a React Query mutation and update the cache.
-- Exercise 6.21: Persist votes through a mutation and update the cached server state.
-- Exercise 6.22: Manage notifications with `useReducer` and Context; show them for five seconds after create/vote.
-- Exercise 6.23: Surface the backend validation error for anecdotes shorter than five characters.
+## Chapter 3: Complex state, fetch, testing
+Exercises 7–18 are implemented in `anecdotes`:
+- 7: Filter anecdotes through a dedicated Filter component and Zustand state.
+- 8: Initialize from JSON Server with the Fetch API.
+- 9: Persist new anecdotes with POST.
+- 10: Persist votes with PUT.
+- 11: Five-second create/vote notifications in a separate Zustand store.
+- 12: Delete only anecdotes with zero votes.
+- 13: Playwright checkup and GitHub Actions workflow.
+- 14–18: Tests for initialization, sorting, filtering, voting and genuine UI behaviour.
 
-## Run the Chapter 4 application
+The store uses Zustand's devtools middleware and a Vitest unit-test suite. Derived filtered data uses `useShallow` to avoid unstable array references.
 
-Terminal 1:
+### Run Chapter 3
+Terminal 1: `cd anecdotes && npm install && npm run server`
+Terminal 2: `cd anecdotes && npm run dev`
+
+Tests:
 ```bash
-cd query-anecdotes
-npm install
-npm run server
+cd anecdotes
+npm run test:unit
+npm run lint
+npm run build
 ```
-
-Terminal 2:
+In another terminal:
 ```bash
-cd query-anecdotes
-npm run dev
-```
-
-## Run Chapter 4 tests
-```bash
-cd query-anecdotes-tests
+cd anecdotes-tests
 npm install
 npx playwright install chromium
 npm test
 ```
 
-The Chapter 3 and later exercises remain separate from this Chapter 4 implementation.
+## Chapter 4: React Query, useReducer and Context
+Exercises 6.19–6.23: TanStack Query fetching, create/vote mutations, Context + useReducer notifications, and backend validation handling.
+
+Run the Chapter 4 server with `cd query-anecdotes && npm install && npm run server`, then run `npm run dev` in another terminal from that directory.
+
+Run Chapter 4 tests with `cd query-anecdotes-tests && npm install && npx playwright install chromium && npm test`.

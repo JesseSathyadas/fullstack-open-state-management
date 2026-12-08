@@ -1,16 +1,10 @@
-name: Anecdotes Chapter 2 tests
+name: Anecdotes Chapter 2 and 3 tests
 on:
   push:
     branches: [main, "part6/**"]
-    paths:
-      - "anecdotes/**"
-      - "anecdotes-tests/**"
-      - ".github/workflows/anecdotes-tests.yml"
+    paths: ["anecdotes/**","anecdotes-tests/**",".github/workflows/anecdotes-tests.yml"]
   pull_request:
-    paths:
-      - "anecdotes/**"
-      - "anecdotes-tests/**"
-      - ".github/workflows/anecdotes-tests.yml"
+    paths: ["anecdotes/**","anecdotes-tests/**",".github/workflows/anecdotes-tests.yml"]
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -19,22 +13,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install application dependencies
+      - name: Install app dependencies
         working-directory: anecdotes
         run: npm install
-      - name: Build application
+      - name: Run Zustand store tests
         working-directory: anecdotes
-        run: npm run build
-      - name: Install test dependencies
+        run: npm run test:unit
+      - name: Lint and build
+        working-directory: anecdotes
+        run: |
+          npm run lint
+          npm run build
+      - name: Install browser tests
         working-directory: anecdotes-tests
-        run: npm install
-      - name: Install Chromium
-        working-directory: anecdotes-tests
-        run: npx playwright install --with-deps chromium
-      - name: Run Chapter 2 Playwright tests three times
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Run all Playwright tests three times
         working-directory: anecdotes-tests
         run: |
           for attempt in 1 2 3; do
-            echo "Anecdotes Chapter 2 test run $attempt/3"
+            echo "Anecdotes E2E run $attempt/3"
             npm test
           done
