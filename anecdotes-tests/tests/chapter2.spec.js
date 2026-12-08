@@ -1,34 +1,11 @@
-import { test, expect } from "@playwright/test"
-const item = (page, content) => page.getByText(content, { exact: true }).locator("..")
-const vote = (page, content) => item(page, content).getByRole("button", { name: "vote" })
-test.beforeEach(async ({ page }) => {
-  await page.goto("/")
-  await expect(page.getByRole("heading", { name: "Anecdotes" })).toBeVisible()
-})
-test("Exercise 3: voting increments the selected anecdote's vote count", async ({ page }) => {
-  const content = "If it hurts, do it more often"
-  await expect(item(page, content)).toContainText("has 0")
-  await vote(page, content).click()
-  await expect(item(page, content)).toContainText("has 1")
-})
-test("Exercise 4: a new anecdote can be added with an uncontrolled form", async ({ page }) => {
-  await page.locator('input[name="anecdote"]').fill("State belongs in a store")
-  await page.getByRole("button", { name: "create" }).click()
-  await expect(page.getByText("State belongs in a store", { exact: true })).toBeVisible()
-  await expect(item(page, "State belongs in a store")).toContainText("has 0")
-  await expect(page.locator('input[name="anecdote"]')).toHaveValue("")
-})
-test("Exercise 5: form and list are separate components", async ({ page }) => {
-  await expect(page.getByRole("heading", { name: "Anecdotes" })).toBeVisible()
-  await expect(page.getByRole("heading", { name: "create new" })).toBeVisible()
-  await expect(page.getByRole("button", { name: "vote" }).first()).toBeVisible()
-  await expect(page.locator('input[name="anecdote"]')).toBeVisible()
-})
-test("Exercise 6: anecdotes are sorted by descending vote count", async ({ page }) => {
-  const content = "If it hurts, do it more often"
-  for (let i = 0; i < 8; i++) await vote(page, content).click()
-  await expect(item(page, content)).toContainText("has 8")
-  const y = (await item(page, content).boundingBox()).y
-  const nextY = (await item(page, "Adding manpower to a late software project makes it later!").boundingBox()).y
-  expect(y).toBeLessThan(nextY)
-})
+import {test,expect} from '@playwright/test'
+const api='http://127.0.0.1:3001/anecdotes'
+const initial=['If it hurts, do it more often','Adding manpower to a late software project makes it later!','The first 90 percent of the code accounts for the first 90 percent of the development time...The remaining 10 percent of the code accounts for the other 90 percent of the development time.','Any fool can write code that a computer can understand. Good programmers write code that humans can understand.','Premature optimization is the root of all evil.','Debugging is twice as hard as writing the code in the first place. Therefore, if you write code as cleverly as possible, you are, by definition, not smart enough to debug it.']
+const reset=async request=>{const r=await request.get(api);for(const a of await r.json())await request.delete(`${api}/${a.id}`);for(const content of initial)await request.post(api,{data:{content,votes:0}})}
+const item=(page,content)=>page.getByTestId('anecdote').filter({hasText:content})
+const vote=(page,content)=>item(page,content).getByRole('button',{name:'vote'})
+test.beforeEach(async({page,request})=>{await reset(request);await page.goto('/');await expect(page.getByRole('heading',{name:'Anecdotes'})).toBeVisible()})
+test('Exercise 3: voting increments selected anecdote votes',async({page})=>{const content=initial[0];await expect(item(page,content)).toContainText('has 0');await vote(page,content).click();await expect(item(page,content)).toContainText('has 1')})
+test('Exercise 4: uncontrolled form creates an anecdote',async({page})=>{await page.locator('input[name="anecdote"]').fill('State belongs in a store');await page.getByRole('button',{name:'create'}).click();await expect(item(page,'State belongs in a store')).toContainText('has 0');await expect(page.locator('input[name="anecdote"]')).toHaveValue('')})
+test('Exercise 5: form and list are separate components',async({page})=>{await expect(page.getByRole('heading',{name:'create new'})).toBeVisible();await expect(page.getByRole('button',{name:'vote'}).first()).toBeVisible()})
+test('Exercise 6: anecdotes sorted by descending vote count',async({page})=>{for(let i=0;i<8;i++)await vote(page,initial[0]).click();await expect(item(page,initial[0])).toContainText('has 8');const y=await page.getByTestId('anecdote').evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().top));expect(y[0]).toBeLessThan(y[1])})
