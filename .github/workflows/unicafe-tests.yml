@@ -1,0 +1,40 @@
+name: Unicafe tests
+on:
+  push:
+    branches: [main, "part6/**"]
+    paths:
+      - "unicafe/**"
+      - "unicafe-tests/**"
+      - ".github/workflows/unicafe-tests.yml"
+  pull_request:
+    paths:
+      - "unicafe/**"
+      - "unicafe-tests/**"
+      - ".github/workflows/unicafe-tests.yml"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install application dependencies
+        working-directory: unicafe
+        run: npm install
+      - name: Build application
+        working-directory: unicafe
+        run: npm run build
+      - name: Install test dependencies
+        working-directory: unicafe-tests
+        run: npm install
+      - name: Install Chromium
+        working-directory: unicafe-tests
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright tests three times
+        working-directory: unicafe-tests
+        run: |
+          for attempt in 1 2 3; do
+            echo "Unicafe test run $attempt/3"
+            npm test
+          done
