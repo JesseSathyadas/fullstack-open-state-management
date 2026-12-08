@@ -11,5 +11,7 @@ export const useFeedbackStore = create((set) => ({
   },
 }))
 
-export const useFeedback = () => useFeedbackStore((state) => ({ good: state.good, neutral: state.neutral, bad: state.bad }))
+export const useGood = () => useFeedbackStore((state) => state.good)
+export const useNeutral = () => useFeedbackStore((state) => state.neutral)
+export const useBad = () => useFeedbackStore((state) => state.bad)
 export const useFeedbackActions = () => useFeedbackStore((state) => state.actions)
