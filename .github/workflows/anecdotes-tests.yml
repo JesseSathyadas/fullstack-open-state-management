@@ -1,0 +1,40 @@
+name: Anecdotes Chapter 2 tests
+on:
+  push:
+    branches: [main, "part6/**"]
+    paths:
+      - "anecdotes/**"
+      - "anecdotes-tests/**"
+      - ".github/workflows/anecdotes-tests.yml"
+  pull_request:
+    paths:
+      - "anecdotes/**"
+      - "anecdotes-tests/**"
+      - ".github/workflows/anecdotes-tests.yml"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install application dependencies
+        working-directory: anecdotes
+        run: npm install
+      - name: Build application
+        working-directory: anecdotes
+        run: npm run build
+      - name: Install test dependencies
+        working-directory: anecdotes-tests
+        run: npm install
+      - name: Install Chromium
+        working-directory: anecdotes-tests
+        run: npx playwright install --with-deps chromium
+      - name: Run Chapter 2 Playwright tests three times
+        working-directory: anecdotes-tests
+        run: |
+          for attempt in 1 2 3; do
+            echo "Anecdotes Chapter 2 test run $attempt/3"
+            npm test
+          done
