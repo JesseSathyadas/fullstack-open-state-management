@@ -2,11 +2,15 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests',
-  // Both Chapter 2 and Chapter 3 suites mutate the same JSON Server database.
-  // Run serially so their reset/seed operations cannot race across workers.
+  // Both suites mutate the same JSON Server database; avoid reset/seed races.
   fullyParallel: false,
   workers: 1,
-  use: { baseURL: 'http://127.0.0.1:5174', headless: true },
+  retries: process.env.CI ? 2 : 0,
+  use: {
+    baseURL: 'http://127.0.0.1:5174',
+    headless: true,
+    trace: 'on-first-retry',
+  },
   webServer: [
     {
       command: 'npm run server -- --host 127.0.0.1',
