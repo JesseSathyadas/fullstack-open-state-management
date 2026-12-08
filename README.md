@@ -3,26 +3,36 @@
 Submission repository for the University of Helsinki Full Stack Open State Management course.
 
 ## Chapter 2: Flux architecture and Zustand
+- Exercises 1–6: Unicafe with Zustand, tests, anecdote voting, uncontrolled form, component separation, and vote sorting.
 
-- Exercise 1: Unicafe rebuilt with a Zustand store.
-- Exercise 2: Playwright tests for Unicafe.
-- Exercise 3: Anecdote voting stored in Zustand.
-- Exercise 4: Add anecdotes using an uncontrolled form.
-- Exercise 5: Split anecdote form and list into separate components.
-- Exercise 6: Render anecdotes in descending vote order using non-mutating `toSorted`.
+## Chapter 4: React Query, useReducer and Context
+- Exercise 6.19: Fetch anecdotes with TanStack Query and display an error-only view when the API is unavailable.
+- Exercise 6.20: Create anecdotes through a React Query mutation and update the cache.
+- Exercise 6.21: Persist votes through a mutation and update the cached server state.
+- Exercise 6.22: Manage notifications with `useReducer` and Context; show them for five seconds after create/vote.
+- Exercise 6.23: Surface the backend validation error for anecdotes shorter than five characters.
 
-## Run the applications
+## Run the Chapter 4 application
 
+Terminal 1:
 ```bash
-cd unicafe && npm install && npm run dev
-cd anecdotes && npm install && npm run dev
+cd query-anecdotes
+npm install
+npm run server
 ```
 
-## Run the tests
-
+Terminal 2:
 ```bash
-cd unicafe-tests && npm install && npx playwright install chromium && npm test
-cd anecdotes-tests && npm install && npx playwright install chromium && npm test
+cd query-anecdotes
+npm run dev
 ```
 
-The starter repository's remaining directories are retained for the later chapters of Part 6.
+## Run Chapter 4 tests
+```bash
+cd query-anecdotes-tests
+npm install
+npx playwright install chromium
+npm test
+```
+
+The Chapter 3 and later exercises remain separate from this Chapter 4 implementation.
