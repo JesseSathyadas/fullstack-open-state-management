@@ -1,0 +1,40 @@
+name: Query anecdotes tests
+
+on:
+  push:
+    branches: [main, "part6/**"]
+    paths:
+      - "query-anecdotes/**"
+      - "query-anecdotes-tests/**"
+      - ".github/workflows/query-anecdotes-tests.yml"
+  pull_request:
+    paths:
+      - "query-anecdotes/**"
+      - "query-anecdotes-tests/**"
+      - ".github/workflows/query-anecdotes-tests.yml"
+
+jobs:
+  query-anecdotes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install application dependencies
+        working-directory: query-anecdotes
+        run: npm install
+      - name: Lint and build
+        working-directory: query-anecdotes
+        run: |
+          npm run lint
+          npm run build
+      - name: Install test dependencies
+        working-directory: query-anecdotes-tests
+        run: npm install
+      - name: Install Chromium
+        working-directory: query-anecdotes-tests
+        run: npx playwright install --with-deps chromium
+      - name: Run React Query and Context API tests
+        working-directory: query-anecdotes-tests
+        run: npm test
